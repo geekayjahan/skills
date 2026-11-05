@@ -48,3 +48,7 @@ To apply the article's framework to folders you already have, copy the post into
 ## Credit
 
 skill-creator is built on Anthropic's guide to writing effective skills, upgraded with Peter Yang's approach to self-improving skills. I'd rather build on frontier guidance than recycle AI content back to you.
+
+## Go further
+
+This kit comes from one lesson. The [Product Builder Certification by GK](https://maven.com/level-up-with-ai/product-builder-certification-spec-driven-ai-agents?utm_source=github&utm_medium=repo&utm_campaign=pbc-dec26&utm_content=gh-skills) teaches the full method over two weeks: a spec for a real problem, AI agents building from it in Claude Code, evals that prove it works, and a live deployment.
