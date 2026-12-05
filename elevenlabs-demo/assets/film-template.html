@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Replace the fonts and tokens with the product's own. No brand strip or stage markers: the stage and the caption are the whole frame. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--board:#f2efe6;--panel:#fff;--ink:#1e2a21;--accent:#15803d;--warn:#b91c1c;--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden;background:var(--board);color:var(--ink);font-family:var(--mono)}
+/* every animated element carries class "a" and reads these variables */
+.a{opacity:var(--o,1);transform:translate(var(--x,0px),var(--y,0px)) scale(var(--s,1))}
+.stage{position:absolute;left:48px;top:104px;width:984px;height:690px;border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:0 14px 34px rgba(0,0,0,.13)}
+.scene{position:absolute;inset:0;padding:40px}
+.shot{position:absolute;left:0;top:0;width:984px;transform:translateY(var(--py,0px))}
+.shot img{position:absolute;left:0;top:0;width:984px;display:block}
+.capwrap{position:absolute;left:60px;top:824px;width:960px;height:220px;display:flex;align-items:center}
+.cap{position:absolute;left:0;right:0;font-family:var(--sans);font-weight:500;font-size:38px;line-height:1.32;text-wrap:balance}
+.cap b{color:var(--accent);font-weight:inherit}.cap u{text-decoration:none;color:var(--warn)}
+.big{font-family:var(--sans);font-weight:500;font-size:64px;line-height:1.1}
+</style></head><body>
+
+<div class="stage">
+  <div class="scene a" id="s1"><div class="big" id="typed"></div></div>
+  <div class="scene a" id="s2"><div class="big a" id="l1">Second scene</div><div class="big a" id="l2">with a staggered line</div></div>
+  <!-- A captured screen: stack stills of each state and reveal them in turn.
+  <div class="scene a" id="s3"><div class="shot" id="pan"><img src="img/state-0.png"><img class="a st" src="img/state-1.png"></div></div> -->
+</div>
+<div class="capwrap" id="caps"></div>
+
+<script>
+window.W=1080; window.H=1080;
+const A=[], $=s=>typeof s==='string'?[...document.querySelectorAll(s)]:[].concat(s);
+const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+// show between t0 and t1, with an optional slide in from y or x pixels
+function vis(sel,t0,t1,o={}){const f=o.fade??.35,y=o.y??0,x=o.x??0;$(sel).forEach(el=>A.push(t=>{
+  const a=cl((t-t0)/f),b=cl((t1-t)/(o.out??f)),v=Math.min(a,b);
+  el.style.setProperty('--o',v);el.style.visibility=v<=0?'hidden':'visible';
+  if(y)el.style.setProperty('--y',(1-ease(a))*y+'px'); if(x)el.style.setProperty('--x',(1-ease(a))*x+'px');}));}
+function stag(sel,t0,gap,t1,o={}){$(sel).forEach((el,i)=>vis(el,t0+i*gap,t1,o));}
+// tween a CSS variable, for pans (--py) and bar widths
+function tw(sel,v,a,b,t0,t1,u='',e=io){$(sel).forEach(el=>A.push(t=>el.style.setProperty(v,(a+(b-a)*e(cl((t-t0)/(t1-t0))))+u)));}
+function type(sel,text,t0,t1){$(sel).forEach(el=>A.push(t=>{el.textContent=text.slice(0,Math.round(text.length*cl((t-t0)/(t1-t0))));}));}
+function on(sel,c,t0,t1=1e9){$(sel).forEach(el=>A.push(t=>el.classList.toggle(c,t>=t0&&t<t1)));}
+function cap(t0,t1,html){const d=document.createElement('div');d.className='cap a';d.innerHTML=html;document.getElementById('caps').appendChild(d);vis(d,t0,t1-.15,{fade:.3,y:12});}
+
+// ---- the timeline ----
+window.END=10;
+vis('#s1',-1,5,{fade:.01}); type('#typed','Open on the failure the viewer knows.',.2,2.4);
+cap(-1,5,'The first caption is on screen at <b>frame zero</b>.');
+vis('#s2',5,99); vis('#l1',5.3,99,{y:24}); vis('#l2',6,99,{y:24});
+cap(5,10,'One sentence per beat, on screen for four to six seconds.');
+
+window.setT=t=>{ for(const f of A) f(t); };
+window.setT(0);
+</script></body></html>
