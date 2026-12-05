@@ -41,6 +41,8 @@ To apply the article's framework to folders you already have, copy the post into
 | `references/structure-patterns.md` | How to write the description and lay out the body |
 | `references/self-improving.md` | Evals, grading, and the memory loop |
 | `references/anti-patterns.md` | What to delete before you ship |
+| `evals.md` | The checks every skill it builds must pass |
+| `memory.md` | Lessons from past builds |
 | `scripts/init_skill.py` | Scaffolds a new skill folder |
 | `scripts/quick_validate.py` | Checks the frontmatter |
 | `scripts/package_skill.py` | Zips a skill into a distributable file |

@@ -6,8 +6,8 @@ Usage:
     init_skill.py <skill-name> --path <path> [--no-self-improving]
 
 Examples:
-    init_skill.py my-new-skill --path skills/public
-    init_skill.py my-api-helper --path skills/private --no-self-improving
+    init_skill.py my-new-skill --path ~/.claude/skills
+    init_skill.py my-api-helper --path ~/.claude/skills --no-self-improving
 """
 
 import sys
@@ -39,30 +39,8 @@ description: [TODO: What the skill does AND when to use it. This is the skill's 
 ## Resources
 
 [TODO: Link each bundled file with the condition for using it, e.g.
-"For form filling, see references/forms.md". Delete unused directories.]
-"""
-
-EXAMPLE_SCRIPT = '''#!/usr/bin/env python3
-"""Example helper script for {skill_name}. Replace or delete."""
-
-
-def main():
-    print("Example script for {skill_name}")
-
-
-if __name__ == "__main__":
-    main()
-'''
-
-EXAMPLE_REFERENCE = """# Reference for {skill_title}
-
-Placeholder for knowledge the model lacks: schemas, API docs, policies,
-detailed procedures. Replace or delete. Structure rules: skill-creator
-references/structure-patterns.md.
-"""
-
-EXAMPLE_ASSET = """Placeholder for files used in the skill's output (templates, fonts,
-images, boilerplate). Assets are never read into context. Replace or delete.
+"For form filling, see references/forms.md". Delete this section if the
+skill bundles nothing.]
 """
 
 EVALS_TEMPLATE = """# Evals - {skill_name}
@@ -131,26 +109,9 @@ def init_skill(skill_name, path, self_improving=True):
         print(f"❌ Error creating SKILL.md: {e}")
         return None
 
+    # No scripts/, references/, or assets/ scaffolding: a directory earns its
+    # place only when a planned resource needs it (SKILL.md, plan bundled resources).
     try:
-        scripts_dir = skill_dir / 'scripts'
-        scripts_dir.mkdir(exist_ok=True)
-        example_script = scripts_dir / 'example.py'
-        example_script.write_text(EXAMPLE_SCRIPT.format(skill_name=skill_name), encoding="utf-8")
-        example_script.chmod(0o755)
-        print("✅ Created scripts/example.py")
-
-        references_dir = skill_dir / 'references'
-        references_dir.mkdir(exist_ok=True)
-        example_reference = references_dir / 'api_reference.md'
-        example_reference.write_text(EXAMPLE_REFERENCE.format(skill_title=skill_title), encoding="utf-8")
-        print("✅ Created references/api_reference.md")
-
-        assets_dir = skill_dir / 'assets'
-        assets_dir.mkdir(exist_ok=True)
-        example_asset = assets_dir / 'example_asset.txt'
-        example_asset.write_text(EXAMPLE_ASSET, encoding="utf-8")
-        print("✅ Created assets/example_asset.txt")
-
         if self_improving:
             evals_path = skill_dir / 'evals.md'
             evals_path.write_text(EVALS_TEMPLATE.format(skill_name=skill_name), encoding="utf-8")
@@ -170,14 +131,6 @@ def init_skill(skill_name, path, self_improving=True):
         return None
 
     print(f"\n✅ Skill '{skill_name}' initialized successfully at {skill_dir}")
-    print("\nNext steps:")
-    print("1. Complete the TODO items in SKILL.md (description first - it is the trigger)")
-    print("2. Customize or delete the example files in scripts/, references/, and assets/")
-    if self_improving:
-        print("3. Fill evals.md, add a gold-standard output to examples/, keep memory.md current")
-        print("4. Run quick_validate.py to check the skill structure")
-    else:
-        print("3. Run quick_validate.py to check the skill structure")
 
     return skill_dir
 
@@ -187,15 +140,9 @@ def main():
     self_improving = '--no-self-improving' not in sys.argv[1:]
 
     if len(args) != 3 or args[1] != '--path':
-        print("Usage: init_skill.py <skill-name> --path <path> [--no-self-improving]")
-        print("\nSkill name must satisfy quick_validate.py's naming rules")
-        print("(e.g., 'my-data-analyzer').")
-        print("\nOptions:")
-        print("  --no-self-improving   Skip evals.md/memory.md/examples/ scaffolding")
-        print("                        (for skills with no gradeable output)")
-        print("\nExamples:")
-        print("  init_skill.py my-new-skill --path skills/public")
-        print("  init_skill.py my-api-helper --path skills/private --no-self-improving")
+        print(__doc__.strip())
+        print("\nSkill name must satisfy quick_validate.py's naming rules (e.g., 'my-data-analyzer').")
+        print("--no-self-improving skips evals.md/memory.md/examples/ (for skills with no gradeable output).")
         sys.exit(1)
 
     skill_name = args[0]

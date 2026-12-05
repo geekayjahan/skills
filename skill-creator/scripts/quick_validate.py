@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Quick validation script for skills - minimal version
+Validate a skill's SKILL.md frontmatter: required name/description, kebab-case
+name matching the directory name, length limits, no angle brackets in the
+description. Unknown frontmatter keys warn but do not fail.
 """
 
 import sys
-import os
 import re
 import yaml
 from pathlib import Path
@@ -45,16 +46,19 @@ def validate_skill(skill_path):
     except yaml.YAMLError as e:
         return False, f"Invalid YAML in frontmatter: {e}"
 
-    # Define allowed properties
-    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility'}
+    # Known properties: the agentskills.io core set plus harness-specific fields
+    # Anthropic's shipped skills use. Unknown keys warn rather than fail so the
+    # validator degrades gracefully as harnesses add fields.
+    KNOWN_PROPERTIES = {
+        'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility',
+        'version', 'disable-model-invocation', 'user-invocable', 'argument-hint',
+        'tools', 'model',
+    }
 
-    # Check for unexpected properties (excluding nested keys under metadata)
-    unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES
-    if unexpected_keys:
-        return False, (
-            f"Unexpected key(s) in SKILL.md frontmatter: {', '.join(sorted(unexpected_keys))}. "
-            f"Allowed properties are: {', '.join(sorted(ALLOWED_PROPERTIES))}"
-        )
+    warnings = []
+    unknown_keys = set(frontmatter.keys()) - KNOWN_PROPERTIES
+    if unknown_keys:
+        warnings.append(f"Warning: unknown frontmatter key(s): {', '.join(sorted(unknown_keys))}")
 
     # Check required fields
     if 'name' not in frontmatter:
@@ -69,19 +73,18 @@ def validate_skill(skill_path):
     name = name.strip()
     if not name:
         return False, "Name must not be empty"
-    if name:
-        # Check naming convention (kebab-case: lowercase with hyphens)
-        if not re.match(r'^[a-z0-9-]+$', name):
-            return False, f"Name '{name}' should be kebab-case (lowercase letters, digits, and hyphens only)"
-        if name.startswith('-') or name.endswith('-') or '--' in name:
-            return False, f"Name '{name}' cannot start/end with hyphen or contain consecutive hyphens"
-        # Check name length (max 64 characters per spec)
-        if len(name) > 64:
-            return False, f"Name is too long ({len(name)} characters). Maximum is 64 characters."
-        # Check name matches the skill directory name
-        dir_name = skill_path.resolve().name
-        if name != dir_name:
-            return False, f"Name '{name}' must match the skill directory name '{dir_name}'"
+    # Check naming convention (kebab-case: lowercase with hyphens)
+    if not re.match(r'^[a-z0-9-]+$', name):
+        return False, f"Name '{name}' should be kebab-case (lowercase letters, digits, and hyphens only)"
+    if name.startswith('-') or name.endswith('-') or '--' in name:
+        return False, f"Name '{name}' cannot start/end with hyphen or contain consecutive hyphens"
+    # Check name length (max 64 characters per spec)
+    if len(name) > 64:
+        return False, f"Name is too long ({len(name)} characters). Maximum is 64 characters."
+    # Check name matches the skill directory name
+    dir_name = skill_path.resolve().name
+    if name != dir_name:
+        return False, f"Name '{name}' must match the skill directory name '{dir_name}'"
 
     # Extract and validate description
     description = frontmatter.get('description', '')
@@ -90,13 +93,12 @@ def validate_skill(skill_path):
     description = description.strip()
     if not description:
         return False, "Description must not be empty"
-    if description:
-        # Check for angle brackets
-        if '<' in description or '>' in description:
-            return False, "Description cannot contain angle brackets (< or >)"
-        # Check description length (max 1024 characters per spec)
-        if len(description) > 1024:
-            return False, f"Description is too long ({len(description)} characters). Maximum is 1024 characters."
+    # Check for angle brackets
+    if '<' in description or '>' in description:
+        return False, "Description cannot contain angle brackets (< or >)"
+    # Check description length (max 1024 characters per spec)
+    if len(description) > 1024:
+        return False, f"Description is too long ({len(description)} characters). Maximum is 1024 characters."
 
     # Validate compatibility field if present (optional)
     compatibility = frontmatter.get('compatibility', '')
@@ -106,13 +108,16 @@ def validate_skill(skill_path):
         if len(compatibility) > 500:
             return False, f"Compatibility is too long ({len(compatibility)} characters). Maximum is 500 characters."
 
-    return True, "Skill is valid!"
+    message = "Skill is valid!"
+    if warnings:
+        message = "\n".join(warnings) + "\n" + message
+    return True, message
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         print("Usage: python quick_validate.py <skill_directory>")
         sys.exit(1)
-    
+
     valid, message = validate_skill(sys.argv[1])
     print(message)
     sys.exit(0 if valid else 1)

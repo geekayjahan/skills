@@ -6,10 +6,11 @@ Usage:
     python scripts/package_skill.py <path/to/skill-folder> [output-directory]
 
 Example:
-    python scripts/package_skill.py skills/public/my-skill
-    python scripts/package_skill.py skills/public/my-skill ./dist
+    python scripts/package_skill.py ~/.claude/skills/my-skill
+    python scripts/package_skill.py ~/.claude/skills/my-skill ./dist
 """
 
+import fnmatch
 import sys
 import zipfile
 from pathlib import Path
@@ -21,6 +22,22 @@ try:
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
+
+
+# Build/OS artifacts that must never ship in a .skill file.
+EXCLUDE_DIRS = {"__pycache__", "node_modules"}
+EXCLUDE_GLOBS = {"*.pyc"}
+EXCLUDE_FILES = {".DS_Store"}
+
+
+def should_exclude(rel_path):
+    """Return True if the path (relative to the skill folder) is a build/OS artifact."""
+    parts = rel_path.parts
+    if any(part in EXCLUDE_DIRS for part in parts):
+        return True
+    if rel_path.name in EXCLUDE_FILES:
+        return True
+    return any(fnmatch.fnmatch(rel_path.name, pattern) for pattern in EXCLUDE_GLOBS)
 
 
 def package_skill(skill_path, output_dir=None):
@@ -76,6 +93,9 @@ def package_skill(skill_path, output_dir=None):
             # Walk through the skill directory
             for file_path in skill_path.rglob('*'):
                 if file_path.is_file():
+                    if should_exclude(file_path.relative_to(skill_path)):
+                        print(f"  Skipped: {file_path.relative_to(skill_path)}")
+                        continue
                     # Calculate the relative path within the zip
                     arcname = file_path.relative_to(skill_path.parent)
                     zipf.write(file_path, arcname)
@@ -93,8 +113,8 @@ def main():
     if len(sys.argv) < 2:
         print("Usage: python scripts/package_skill.py <path/to/skill-folder> [output-directory]")
         print("\nExample:")
-        print("  python scripts/package_skill.py skills/public/my-skill")
-        print("  python scripts/package_skill.py skills/public/my-skill ./dist")
+        print("  python scripts/package_skill.py ~/.claude/skills/my-skill")
+        print("  python scripts/package_skill.py ~/.claude/skills/my-skill ./dist")
         sys.exit(1)
 
     skill_path = sys.argv[1]

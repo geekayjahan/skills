@@ -1,7 +1,7 @@
 # Anti-Patterns
 
-Failure modes that make skills underperform or rot. The pre-grading sweep in step 4
-of the build loop (SKILL.md) runs against this list.
+Failure modes that make skills underperform or rot. The pre-grading sweep in the
+build-minimal step of [SKILL.md](../SKILL.md) runs against this list.
 
 ## In the instructions
 
@@ -40,5 +40,5 @@ of the build loop (SKILL.md) runs against this list.
 - **Slop accumulation.** Every AI-written edit tends to add padding, restatement,
   and hedges; a skill maintained without subtraction degrades the model it was
   meant to sharpen. The pruning pass in
-  [self-improving.md](self-improving.md) is the counterweight — it is not optional
+  [self-improving.md](self-improving.md) is the counterweight; it is not optional
   for skills that get edited.
