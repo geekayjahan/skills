@@ -32,7 +32,7 @@ Write `facts.md`: claim, source, label (real, rebuilt or illustrative).
 
 ## 3. Shots
 
-Write `shots.md` by [references/craft-rules.md](references/craft-rules.md), shaped like `examples/product-builder-kit.md`. Show it to the user first when the brief asks for review.
+Write `shots.md` by [references/craft-rules.md](references/craft-rules.md), shaped like `examples/product-builder-kit.md`. For motion and layout ideas, browse https://ui-feed.dev before you plan the shots; borrow the pattern, never another product's look. Show it to the user first when the brief asks for review.
 
 ## 4. Stills
 
