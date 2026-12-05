@@ -1,6 +1,6 @@
 # skills
 
-Hand-picked and self-created skills for Claude. The one that matters here is **skill-creator**: it turns "write files agents can actually follow" into a repeatable job Claude runs for you.
+Hand-picked and self-created skills for Claude. The one to start with is **skill-creator**: it turns "write files agents can actually follow" into a repeatable job Claude runs for you.
 
 If you got here from *Spend an hour on your agent files, save hours of token burn*, this is the skill the post points to. If you didn't, here's what it's for.
 
@@ -44,6 +44,23 @@ To apply the article's framework to folders you already have, copy the post into
 | `scripts/init_skill.py` | Scaffolds a new skill folder |
 | `scripts/quick_validate.py` | Checks the frontmatter |
 | `scripts/package_skill.py` | Zips a skill into a distributable file |
+
+## elevenlabs-demo
+
+The second skill here makes a short captioned demo video from whatever you have: a prototype, a repo, a class recording, a few screenshots or a paragraph of context. It can add an ElevenLabs voiceover and a cover thumbnail. Nothing is screen-recorded; your real screens become stills, and a timeline animates them.
+
+It was built with skill-creator, so it carries its own quality checks (`evals.md`) and a lessons log (`memory.md`) that grows with each video you make.
+
+To use it, drop `elevenlabs-demo/` into `~/.claude/skills/` and ask Claude for a demo video of what you built. It needs Node, Playwright, ffmpeg and Python 3 with numpy and Pillow. The voiceover needs the ElevenLabs connector.
+
+| File | What it holds |
+|---|---|
+| `SKILL.md` | The nine-step workflow, from brief to delivery |
+| `references/craft-rules.md` | Story, screens, captions, end card and thumbnail rules |
+| `references/voiceover.md` | Generating, fitting and checking the ElevenLabs voice |
+| `examples/product-builder-kit.md` | A full 100-second film: brief, shot list and captions |
+| `assets/` | The film timeline template and the thumbnail template |
+| `scripts/` | Measure screenshots, render check stills, render the film, fit the voiceover, make the thumbnail |
 
 ## Credit
 

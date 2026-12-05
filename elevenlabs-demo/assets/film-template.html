@@ -1,53 +1,102 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Replace the fonts and tokens with the product's own. No brand strip or stage markers: the stage and the caption are the whole frame. -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+<!-- Replace fonts and tokens with the product's own. No brand strip or stage markers:
+     the stage and the caption are the whole frame. -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--board:#f2efe6;--panel:#fff;--ink:#1e2a21;--accent:#15803d;--warn:#b91c1c;--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif}
+:root{--board:#f2efe6;--panel:#fff;--ink:#1e2a21;--accent:#15803d;--lit:#4ade80;--warn:#b91c1c;
+      --mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1080px;overflow:hidden;background:var(--board);color:var(--ink);font-family:var(--mono)}
 /* every animated element carries class "a" and reads these variables */
 .a{opacity:var(--o,1);transform:translate(var(--x,0px),var(--y,0px)) scale(var(--s,1))}
-.stage{position:absolute;left:48px;top:104px;width:984px;height:690px;border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:0 14px 34px rgba(0,0,0,.13)}
-.scene{position:absolute;inset:0;padding:40px}
-.shot{position:absolute;left:0;top:0;width:984px;transform:translateY(var(--py,0px))}
+.stage{position:absolute;left:48px;top:64px;width:984px;height:730px;border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:0 14px 34px rgba(0,0,0,.13)}
+.scene{position:absolute;inset:0;background:var(--panel)}  /* set to var(--board) under a still shorter than the stage */
+.pad{padding:44px}
+/* a captured screen: stills of each state stacked in one .shot, panned and zoomed with --px --py --z */
+.shot{position:absolute;left:0;top:0;width:984px;height:730px;transform-origin:0 0;
+      transform:translate(var(--px,0px),var(--py,0px)) scale(var(--z,1))}
 .shot img{position:absolute;left:0;top:0;width:984px;display:block}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:0 84px}
+.ink{background:var(--ink);color:var(--board)}
+.slide{font-family:var(--sans);font-weight:500;font-size:74px;line-height:1.08;letter-spacing:-.01em}
+.slide em{font-style:normal;color:var(--lit)}
+.sub{font-family:var(--sans);font-weight:500;font-size:38px;opacity:.85}
+.addr{font-size:25px;color:var(--lit);border-top:2px solid rgba(255,255,255,.18);padding-top:24px}
 .capwrap{position:absolute;left:60px;top:824px;width:960px;height:220px;display:flex;align-items:center}
 .cap{position:absolute;left:0;right:0;font-family:var(--sans);font-weight:500;font-size:38px;line-height:1.32;text-wrap:balance}
-.cap b{color:var(--accent);font-weight:inherit}.cap u{text-decoration:none;color:var(--warn)}
-.big{font-family:var(--sans);font-weight:500;font-size:64px;line-height:1.1}
+.cap.inv{color:var(--board)}
+.cap b{color:var(--accent);font-weight:inherit}.cap.inv b{color:var(--lit)}
+.cap u{text-decoration:none;color:var(--warn)}
+.big{font-family:var(--sans);font-weight:500;font-size:56px;line-height:1.15}
 </style></head><body>
 
-<div class="stage">
-  <div class="scene a" id="s1"><div class="big" id="typed"></div></div>
-  <div class="scene a" id="s2"><div class="big a" id="l1">Second scene</div><div class="big a" id="l2">with a staggered line</div></div>
-  <!-- A captured screen: stack stills of each state and reveal them in turn.
-  <div class="scene a" id="s3"><div class="shot" id="pan"><img src="img/state-0.png"><img class="a st" src="img/state-1.png"></div></div> -->
+<div class="stage a" id="stage">
+  <!-- scene 1: the failure the viewer knows, drawn in full at frame zero -->
+  <div class="scene pad a" id="s1"><div class="big">Open on the failure<br>the viewer knows.</div></div>
+  <!-- scene 2: a captured screen. One <img> per state, first state underneath. -->
+  <div class="scene a" id="s2"><div class="shot" id="shot">
+    <!-- <img src="img/state-0.png"><img class="a st" src="img/state-1.png"><img class="a st" src="img/state-2.png"> -->
+    <div class="pad big">Stack the stills here.</div>
+  </div></div>
 </div>
+
+<!-- full-frame scenes sit above the stage -->
+<div class="full ink a" id="slide"><div class="slide">A type slide in <em>the user's own words.</em></div></div>
+<div class="full ink a" id="end">
+  <div class="slide a">Product name</div>
+  <div class="sub a">Subtitle as the source states it</div>
+  <div class="addr a">product.example/page</div>
+</div>
+
 <div class="capwrap" id="caps"></div>
 
 <script>
 window.W=1080; window.H=1080;
 const A=[], $=s=>typeof s==='string'?[...document.querySelectorAll(s)]:[].concat(s);
 const cl=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
-// show between t0 and t1, with an optional slide in from y or x pixels
+
+// vis: show between t0 and t1; o.y / o.x slide in; o.fade, o.out set fade lengths.
+//      Use ONE vis per element. For several windows use visM.
 function vis(sel,t0,t1,o={}){const f=o.fade??.35,y=o.y??0,x=o.x??0;$(sel).forEach(el=>A.push(t=>{
   const a=cl((t-t0)/f),b=cl((t1-t)/(o.out??f)),v=Math.min(a,b);
   el.style.setProperty('--o',v);el.style.visibility=v<=0?'hidden':'visible';
   if(y)el.style.setProperty('--y',(1-ease(a))*y+'px'); if(x)el.style.setProperty('--x',(1-ease(a))*x+'px');}));}
+// visM: visible in several windows, e.g. visM('#stage',[[-1,9],[14,60]])
+function visM(sel,wins,f=.35){$(sel).forEach(el=>A.push(t=>{let v=0;for(const[a,b]of wins)v=Math.max(v,Math.min(cl((t-a)/f),cl((b-t)/f)));
+  el.style.setProperty('--o',v);el.style.visibility=v<=0?'hidden':'visible';}));}
+// stag: stagger a group in
 function stag(sel,t0,gap,t1,o={}){$(sel).forEach((el,i)=>vis(el,t0+i*gap,t1,o));}
-// tween a CSS variable, for pans (--py) and bar widths
-function tw(sel,v,a,b,t0,t1,u='',e=io){$(sel).forEach(el=>A.push(t=>el.style.setProperty(v,(a+(b-a)*e(cl((t-t0)/(t1-t0))))+u)));}
+// kf: keyframes for one CSS variable. Use ONE kf per element+variable.
+//     kf('#shot','--py',[[5,0],[7,-300],[9,-300],[10,0]],'px')  pans down, holds, returns.
+function kf(sel,v,keys,u='',e=io){$(sel).forEach(el=>A.push(t=>{let i=0;while(i<keys.length-1&&t>keys[i+1][0])i++;
+  const[a,va]=keys[i],[b,vb]=keys[Math.min(i+1,keys.length-1)];const p=b>a?e(cl((t-a)/(b-a))):1;
+  el.style.setProperty(v,(va+(vb-va)*p)+u);}));}
+// zoomTo: move a .shot's camera through regions. Each key is [time, [x,y,w,h]] in stage pixels at
+//         zoom 1 (the numbers measure.py prints); a region of null means the whole width from the top.
+//         Call it ONCE per shot, with every stop: zoomTo('#shot',[[5,null],[6,[48,305,936,417]],[9,[48,784,936,225]]])
+function zoomTo(sel,keys){const f=r=>{if(!r)return[1,0,0];const[x,y,w,h]=r,z=Math.min(984/w,730/h);return[z,-x*z+(984-w*z)/2,-y*z+(730-h*z)/2];};
+  const k=keys.map(([t,r])=>[t,f(r)]);
+  kf(sel,'--z',k.map(([t,v])=>[t,v[0]]));kf(sel,'--px',k.map(([t,v])=>[t,v[1]]),'px');kf(sel,'--py',k.map(([t,v])=>[t,v[2]]),'px');}
 function type(sel,text,t0,t1){$(sel).forEach(el=>A.push(t=>{el.textContent=text.slice(0,Math.round(text.length*cl((t-t0)/(t1-t0))));}));}
 function on(sel,c,t0,t1=1e9){$(sel).forEach(el=>A.push(t=>el.classList.toggle(c,t>=t0&&t<t1)));}
-function cap(t0,t1,html){const d=document.createElement('div');d.className='cap a';d.innerHTML=html;document.getElementById('caps').appendChild(d);vis(d,t0,t1-.15,{fade:.3,y:12});}
+// cap: a caption. It stays up until the next one starts; pass inv=1 over dark full-frame scenes.
+function cap(t0,t1,html,inv){const d=document.createElement('div');d.className='cap a'+(inv?' inv':'');d.innerHTML=html;
+  document.getElementById('caps').appendChild(d);vis(d,t0,t1,{fade:.25,out:.12,y:10});}
 
-// ---- the timeline ----
-window.END=10;
-vis('#s1',-1,5,{fade:.01}); type('#typed','Open on the failure the viewer knows.',.2,2.4);
-cap(-1,5,'The first caption is on screen at <b>frame zero</b>.');
-vis('#s2',5,99); vis('#l1',5.3,99,{y:24}); vis('#l2',6,99,{y:24});
-cap(5,10,'One sentence per beat, on screen for four to six seconds.');
+// ---- the timeline: scene boundaries first, they are also what voiceover.py needs ----
+const S=[0,5,10,15,20];            // scene starts, last value is the end
+window.END=S[S.length-1];
+visM('#stage',[[-1,S[2]]]);
+vis('#s1',-1,S[1],{fade:.01});                       // frame zero is complete: start at -1
+cap(-1,S[1],'The first caption is on screen at <b>frame zero</b>.');
+vis('#s2',S[1],S[2]);
+// $('#shot .st').forEach((el,i)=>vis(el,S[1]+1+i*.8,99,{fade:.12}));   // states cut in, one by one
+// zoomTo('#shot',[[S[1],null],[S[1]+1,[48,305,936,417]],[S[1]+3,[48,784,936,225]]]);   // frame what the caption names
+cap(S[1],S[2],'One sentence per scene, <b>sixteen words or fewer</b>.');
+vis('#slide',S[2],S[3]);
+cap(S[2],S[3],'A caption over a dark scene takes the inverse colour.',1);
+vis('#end',S[3],999); stag('#end > div',S[3]+.3,.3,999,{y:18});    // end card: no caption, no call to action
 
 window.setT=t=>{ for(const f of A) f(t); };
 window.setT(0);

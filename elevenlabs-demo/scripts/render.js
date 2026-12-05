@@ -30,5 +30,6 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
     '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100', '-shortest',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     '-c:a', 'aac', '-b:a', '96k', out], { stdio: 'inherit' });
+  fs.rmSync(frames, { recursive: true, force: true });
   console.log(`rendered ${total} frames to ${out}`);
 })();

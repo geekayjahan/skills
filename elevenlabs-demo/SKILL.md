@@ -1,7 +1,7 @@
 ---
 name: elevenlabs-demo
 description: Create a short captioned demo video, with an optional ElevenLabs voiceover and a cover thumbnail, from a prototype, app, repo, class or meeting recording, screenshots or a plain description. Use whenever the user asks for a demo video, product demo, quick demo, walkthrough video, explainer or showcase clip, a video for LinkedIn or YouTube, a voiceover or narration on a demo, a video thumbnail, or wants changes to a demo video made earlier with this skill.
-compatibility: Needs a shell with Node, Playwright with Chromium, ffmpeg and Python 3 with numpy. The voiceover needs the ElevenLabs connector.
+compatibility: Needs a shell with Node, Playwright with Chromium, ffmpeg and Python 3 with numpy and Pillow. The voiceover needs the ElevenLabs connector.
 ---
 
 # ElevenLabs Demo
@@ -14,9 +14,17 @@ Read `memory.md` before starting. It holds this user's corrections from earlier 
 
 ### 1. Brief
 
-Ask only what the request leaves open, in one round: the viewer and what they should take away, one film or a series and the length (default one film, 60 to 100 seconds), the shape (square for a social feed, 16:9 for a site or YouTube) and the narration (captions only, or captions plus a voice).
+Ask only what the request leaves open, in one round:
 
-Produces: four answers.
+| Question | Default when the user cannot be asked |
+|---|---|
+| Who is watching, and what should they take away? | The audience named in the request; the takeaway is the user's own one-line claim |
+| How long, and one film or a series? | One film; 20 to 30 seconds from a few screenshots, 60 to 100 from a full product or recordings |
+| What shape? | Square for a social feed, 16:9 for a site or YouTube |
+| Captions only, or captions plus a voice? | Captions only |
+| What is the product called, and where does it live? | The name on the screens; no address on the end card |
+
+Produces: five answers. List any default you used in the hand-over.
 
 ### 2. Facts sheet
 
@@ -26,31 +34,41 @@ Read every source before writing a line of script.
 - Recordings: give each transcript to its own subagent and ask for what was built, a timeline, each narrated screen, the presenter's verbatim lines, audience reactions, numbers said aloud, what went wrong and what is private.
 - Screenshots and the user's own description: use as given. The user's description outranks every other source.
 
-Produces: a table of claim, source, timestamp or file, and a label of real, rebuilt or illustrative.
+Produces: `facts.md`, a table of claim, source, timestamp or file, and a label of real, rebuilt or illustrative.
 
 ### 3. Shot list
 
 Write the story and captions by [references/craft-rules.md](references/craft-rules.md). Shape the list like `examples/product-builder-kit.md`: one row per scene with picture, caption and source label.
 
-Produces: the shot list. Show it to the user before building when the film is a series or the brief asks for review.
+Produces: `shots.md`. Show it to the user before building when the film is a series or the brief asks for review.
 
 ### 4. Stills
 
-Capture the product's real screens in each state the story needs, following the Screens rules in craft-rules.md.
+- **A product you can run:** capture its real screens in each state the story needs, by the Screens rules in craft-rules.md.
+- **Screenshots only:** use them as the stills. They are real; never redraw them.
 
-Produces: one image per state, plus a small JSON of element positions for pans.
+Either way, measure them so pans and zooms come from numbers:
+
+```bash
+python3 scripts/measure.py img/*.png --json regions.json
+```
+
+It prints each content block and the area that changed between consecutive stills, in the units the template's `zoomTo` and `kf` take.
+
+Produces: one image per state and `regions.json`.
 
 ### 5. Film
 
 Copy `assets/film-template.html` and write the timeline. `window.setT(t)` applies every animation as a function of time, so any frame renders in any order.
 
-- `vis` shows an element between two times, `stag` staggers a group, `tw` tweens a CSS variable, `type` types text, `on` toggles a class, `cap` adds a caption.
-- An element visible in two separate windows needs one combined function; two `vis` calls on it cancel each other.
+- `vis` shows an element between two times, `visM` in several windows, `stag` staggers a group, `kf` keyframes a CSS variable, `zoomTo` frames a measured region, `type` types text, `on` toggles a class, `cap` adds a caption.
+- Give each element one `vis` and each element-variable pair one `kf`. Two calls on the same target cancel each other; use `visM` or more keyframes.
+- Keep the scene boundaries in the `S` array. The voiceover step reads the same numbers.
 
 Then check and render:
 
 ```bash
-node scripts/stills.js film.html 0 4.5 13 25 ...   # about twenty times; read every sheet
+node scripts/stills.js film.html 0 2.5 4.7 ...    # frame zero, then the middle of every scene and 0.3 s before each cut; read every sheet
 node scripts/render.js film.html captions.mp4
 ```
 
@@ -64,7 +82,13 @@ Produces: the voiced MP4, with `voiceover.py verify` reporting `ok` on every lin
 
 ### 7. Thumbnail
 
-One image, by the Thumbnail rules in craft-rules.md. Render it from an HTML page with the film's fonts and palette.
+Copy `assets/thumb-template.html`, put in the sentence by the Thumbnail rules in craft-rules.md, and render:
+
+```bash
+node scripts/thumb.js thumb.html thumbnail.jpg
+```
+
+Read the 360 px preview it writes. The sentence must read at a glance there.
 
 Produces: a JPEG cover.
 

@@ -15,7 +15,14 @@ The base rules for story, screens, type, captions, end card and thumbnail. Versi
 
 ## Story
 
-- Open on a failure the viewer has had themselves, shown on screen.
+- Open on a failure the viewer has had themselves, shown on screen. When no source shows the failure, open on a type slide that states it in the user's own words, and label it illustrative. Do not draw a made-up screen.
+- Budget scenes by length, at 4 to 6 seconds a caption:
+
+  | Film length | Captions | Shape |
+  |---|---|---|
+  | 20 to 30 s | 3 | problem, product, proof, then the end card |
+  | 45 to 60 s | 8 to 10 | problem, claim, three product scenes, proof, then the end card |
+  | 90 to 105 s | 16 to 18 | as `examples/product-builder-kit.md` |
 - Follow one example from first frame to last. A second example halves the attention each gets.
 - Spend the most seconds on the screens that prove the claim: live dashboards, a red fail with its evidence, a check flipping green.
 - Reuse the presenter's own phrases from the sources. When the user gives a line, use it word for word.
@@ -33,15 +40,20 @@ The base rules for story, screens, type, captions, end card and thumbnail. Versi
 
 - Capture the product's real screens from a copy in a scratch folder, with staged data. Never stage files in the user's working repo.
 - Viewport about 600 px wide at device scale 2, so text reads at 20 px or more in a 1080 frame on a phone.
+- Wide screenshots make text too small. Zoom to the block the caption names, using a region from `measure.py`, until its text reaches about 20 px.
+- Show change. A screen that sits in one state for a whole scene is dead time: cut between states, and frame the area that changed.
+- Take fonts and colours from the product's CSS when you have it. From screenshots alone, sample the colours and say in the hand-over that the fonts are a match by eye.
 - Each state is its own still. Cutting between stills is how a dashboard appears to light up.
 - Pages that poll never go network-idle: wait for `load`, then a fixed delay.
 - Cut hard between stills whose layouts differ; a crossfade ghosts.
+- When a still is shorter than the stage after a pan, set that scene's background to the board colour so no white strip shows.
 - Remove every edge element that is not part of the story: brand strips, stage markers, progress pips, version labels. The stage and the caption are the whole frame.
 - Leave the product's own screens untouched. Edits apply to the film's chrome, never to what the product shows.
 
 ## Type and captions
 
 - Captions: one whole sentence, 16 words or fewer, 4 to 6 seconds on screen.
+- Captions on the user's own post may say "I" and "my". Once a stock voice reads them, captions and voice both switch to "you".
 - Caption type: 500 weight, about 38 px on a 1080 frame, line height about 1.3. Heavier type reads as shouting and tires the eye over 90 seconds.
 - Highlight at most one phrase per caption, in the accent colour (good) or the warning colour (failure), at the caption's own weight.
 - Type slides: light weight (500, not 700), about 74 px on 1080, uppercase allowed. Two short lines beat one heavy block.
@@ -50,7 +62,7 @@ The base rules for story, screens, type, captions, end card and thumbnail. Versi
 
 ## End card
 
-- Product name and subtitle exactly as the live page states them, and the page address.
+- Product name and subtitle exactly as the live page states them, and the page address. With no page, use the name on the product's own screen, leave the address off, and use the user's one-line claim as the subtitle or leave the subtitle out.
 - No call to action, no "sign up", no "link in the post", no "on <platform>", no date, unless the user asks. The film gets reused, and promo lines read as noise.
 - Silent under the narration: let the viewer read it with the music alone.
 

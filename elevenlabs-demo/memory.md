@@ -1,6 +1,6 @@
 # Memory - elevenlabs-demo
 
-One line per lesson, newest first, cap ~12. Rules: skill-creator references/self-improving.md.
+One line per lesson, dated, newest first, cap 12. A lesson that holds for three films moves into craft-rules.md or evals.md and leaves this file.
 
 - 2026-11-15: When the user rejects a direction twice, stop offering variants of it. Make the simplest version of their exact words and ship it.
 - 2026-11-15: Use the user's exact phrasing for headlines and slides. A paraphrase ("AI doesn't fail") was rejected for the user's own line.
