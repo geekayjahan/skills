@@ -6,99 +6,70 @@ compatibility: Needs a shell with Node, Playwright with Chromium, ffmpeg and Pyt
 
 # ElevenLabs Demo
 
-A demo film sells one idea to one viewer in under two minutes. It is generated, never screen-recorded: real screens become stills, a timeline written as HTML animates them, and every frame is rendered and encoded.
+Real screens become stills; an HTML timeline animates them; every frame is rendered. Never screen-record.
 
-Read `memory.md` before starting. It holds this user's corrections from earlier films.
+Read `memory.md` first: it holds lessons from earlier films.
 
-## Workflow
+## 1. Brief
 
-### 1. Brief
+Ask, in one round, only what the request leaves open. Defaults when you cannot ask:
 
-Ask only what the request leaves open, in one round:
-
-| Question | Default when the user cannot be asked |
+| Question | Default |
 |---|---|
-| Who is watching, and what should they take away? | The audience named in the request; the takeaway is the user's own one-line claim |
-| How long, and one film or a series? | One film; 20 to 30 seconds from a few screenshots, 60 to 100 from a full product or recordings |
-| What shape? | Square for a social feed, 16:9 for a site or YouTube |
-| Captions only, or captions plus a voice? | Captions only |
-| What is the product called, and where does it live? | The name on the screens; no address on the end card |
+| Viewer and takeaway | The audience named; the user's own one-line claim |
+| Length | 20 to 30 s from a few screenshots; 60 to 100 s from a full product or recordings |
+| Shape | Square for a social feed, 16:9 for a site or YouTube |
+| Voice | Captions only |
+| Product name and address | The name on the screens; no address |
 
-Produces: five answers. List any default you used in the hand-over.
+List every default you used in the hand-over.
 
-### 2. Facts sheet
+## 2. Facts
 
-Read every source before writing a line of script.
+Read every source first. Give each recording transcript to its own subagent, asking for: what was built, narrated screens, verbatim lines, reactions, numbers said aloud, failures, and anything private. The user's own words outrank every other source.
 
-- Repo or app: read the README and the real UI files; its colours, fonts and copy become the film's design system.
-- Recordings: give each transcript to its own subagent and ask for what was built, a timeline, each narrated screen, the presenter's verbatim lines, audience reactions, numbers said aloud, what went wrong and what is private.
-- Screenshots and the user's own description: use as given. The user's description outranks every other source.
+Write `facts.md`: claim, source, label (real, rebuilt or illustrative).
 
-Produces: `facts.md`, a table of claim, source, timestamp or file, and a label of real, rebuilt or illustrative.
+## 3. Shots
 
-### 3. Shot list
+Write `shots.md` by [references/craft-rules.md](references/craft-rules.md), shaped like `examples/product-builder-kit.md`. Show it to the user first when the brief asks for review.
 
-Write the story and captions by [references/craft-rules.md](references/craft-rules.md). Shape the list like `examples/product-builder-kit.md`: one row per scene with picture, caption and source label.
+## 4. Stills
 
-Produces: `shots.md`. Show it to the user before building when the film is a series or the brief asks for review.
-
-### 4. Stills
-
-- **A product you can run:** capture its real screens in each state the story needs, by the Screens rules in craft-rules.md.
-- **Screenshots only:** use them as the stills. They are real; never redraw them.
-
-Either way, measure them so pans and zooms come from numbers:
+Capture a runnable product's screens by the Screens rules; use screenshots as given, never redrawn. Then measure:
 
 ```bash
 python3 scripts/measure.py img/*.png --json regions.json
 ```
 
-It prints each content block and the area that changed between consecutive stills, in the units the template's `zoomTo` and `kf` take.
+It prints content blocks and what changed between stills, in the units `zoomTo` and `kf` take.
 
-Produces: one image per state and `regions.json`.
+## 5. Film
 
-### 5. Film
-
-Copy `assets/film-template.html` and write the timeline. `window.setT(t)` applies every animation as a function of time, so any frame renders in any order.
-
-- `vis` shows an element between two times, `visM` in several windows, `stag` staggers a group, `kf` keyframes a CSS variable, `zoomTo` frames a measured region, `type` types text, `on` toggles a class, `cap` adds a caption.
-- Give each element one `vis` and each element-variable pair one `kf`. Two calls on the same target cancel each other; use `visM` or more keyframes.
-- Keep the scene boundaries in the `S` array. The voiceover step reads the same numbers.
-
-Then check and render:
+Copy `assets/film-template.html`; its comments document the helpers. Give each element one `vis` and each variable one `kf` or `zoomTo` call, or they cancel. Keep scene boundaries in `S`; the voiceover reads them.
 
 ```bash
-node scripts/stills.js film.html 0 2.5 4.7 ...    # frame zero, then the middle of every scene and 0.3 s before each cut; read every sheet
+node scripts/stills.js film.html 0 2.5 4.7 ...   # frame zero, each scene's middle, 0.3 s before each cut
 node scripts/render.js film.html captions.mp4
 ```
 
-Produces: the captions-only MP4.
+Read every contact sheet before the full render.
 
-### 6. Voiceover
+## 6. Voice
 
-Only when the brief includes a voice. Follow [references/voiceover.md](references/voiceover.md).
+Only if the brief asks. Follow [references/voiceover.md](references/voiceover.md). Ship only when `voiceover.py verify` says `ok` on every line.
 
-Produces: the voiced MP4, with `voiceover.py verify` reporting `ok` on every line.
+## 7. Thumbnail
 
-### 7. Thumbnail
+Fill `assets/thumb-template.html` by the Thumbnail rules, then `node scripts/thumb.js thumb.html thumbnail.jpg`. Read the 360 px preview it writes.
 
-Copy `assets/thumb-template.html`, put in the sentence by the Thumbnail rules in craft-rules.md, and render:
+## 8. Grade
 
-```bash
-node scripts/thumb.js thumb.html thumbnail.jpg
-```
+A fresh agent gets only frame zero, the contact sheets, the captions, the thumbnail and preview, the `voiceover.py` output, `facts.md`, `shots.md` and `evals.md`. Fix every fail; re-grade with a new agent.
 
-Read the 360 px preview it writes. The sentence must read at a glance there.
+## 9. Deliver and learn
 
-Produces: a JPEG cover.
-
-### 8. Grade
-
-Launch a fresh agent with only the stills, the caption script, the thumbnail, the `verify` output, the facts sheet and `evals.md`. Fix every fail and re-grade with a new agent until all checks pass.
-
-### 9. Deliver and learn
-
-- Send the MP4s and the thumbnail, with the real, rebuilt and illustrative list and anything you could not verify or hear.
-- If the user keeps a content repo, push the files there with a manifest (file, use, length, upload title and description) so their posting tools read the latest cut.
-- On each revision, change only what the user named and re-deliver.
-- Append what the review taught to `memory.md`, then run the pruning pass: a lesson that has held for three films moves into craft-rules.md or `evals.md` and leaves memory.
+- Send the files with the real, rebuilt and illustrative list, and what you could not verify or hear.
+- If the user posts from a content repo, push there with a manifest: file, use, length, upload title and description.
+- Revise only what the user names.
+- Add what the review taught to `memory.md`. A lesson that holds for three films moves into craft-rules.md or `evals.md`.

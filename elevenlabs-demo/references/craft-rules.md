@@ -27,6 +27,8 @@ The base rules for story, screens, type, captions, end card and thumbnail. Versi
 - Spend the most seconds on the screens that prove the claim: live dashboards, a red fail with its evidence, a check flipping green.
 - Reuse the presenter's own phrases from the sources. When the user gives a line, use it word for word.
 - One idea per scene. If a scene needs two captions to explain, split it.
+- Show what each caption claims, while it is on screen. If the caption says "every stage", the picture shows every stage; otherwise narrow the caption.
+- A type slide and its caption never say the same thing. The slide states the claim; the caption adds the next fact.
 - Close on proof (a result or a reaction), then the end card.
 
 ## Facts
@@ -56,6 +58,8 @@ The base rules for story, screens, type, captions, end card and thumbnail. Versi
 - Captions on the user's own post may say "I" and "my". Once a stock voice reads them, captions and voice both switch to "you".
 - Caption type: 500 weight, about 38 px on a 1080 frame, line height about 1.3. Heavier type reads as shouting and tires the eye over 90 seconds.
 - Highlight at most one phrase per caption, in the accent colour (good) or the warning colour (failure), at the caption's own weight.
+- Colours keep one meaning across film and thumbnail: accent for what works, warning for the problem.
+- No text may be cut off at the stage edge. Frame or zoom so a block of product text is whole, and its smallest text reaches about 20 px in the 1080 frame.
 - Type slides: light weight (500, not 700), about 74 px on 1080, uppercase allowed. Two short lines beat one heavy block.
 - No em dashes, no fragments that only work as billboards, no "not X but Y".
 - Frame zero is a finished frame: start the opening scene and its caption at `t = -1`.
@@ -69,7 +73,7 @@ The base rules for story, screens, type, captions, end card and thumbnail. Versi
 ## Thumbnail
 
 - One sentence, the user's own words.
-- Plain background in the film's palette; cream or white text with the key words in the accent colour. Two colours at most.
+- Plain background in the film's palette; cream or white text with the key words highlighted. Two colours at most: the accent if the key words name the fix, the warning colour if they name the problem.
 - No small label above the title, no corner tag, no illustration, no screenshot collage. Each competes with the sentence.
 - Check it at 360 px: the sentence must read in one glance.
 

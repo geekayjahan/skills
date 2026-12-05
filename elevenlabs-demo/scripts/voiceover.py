@@ -2,19 +2,23 @@
 """Fit one narration take to a film timeline, mix a music bed under it, verify the result.
 
   voiceover.py build  --film film.html --lines lines.txt --take take.mp3 --scenes 0,4.5,9.5,...,95
-                      [--replace 2=line.mp3] [--drop 17] [--min 0=4.3] [--music bed.wav]
-                      [--out-dir vo]
+                      [--words words.json] [--replace 2=line.mp3] [--drop 17] [--min 0=4.3]
+                      [--music bed.wav] [--out-dir vo]
   voiceover.py verify --plan vo/plan.json --media final.mp4
 
 build
   lines.txt   one narration line per scene, in order; a line may be blank for a silent scene.
   take.mp3    the whole script generated as one take, one line per paragraph.
   --scenes    the film's scene boundaries in its own seconds: one more value than there are lines.
+  --words     the take's word timings, as JSON [{"text","start","end"}, ...]. ElevenLabs returns
+              them as `words` in the generation's status. With them, lines are cut between the
+              last word of one line and the first of the next, which works even when the voice
+              leaves no pause. Without them, the take is cut at the pause nearest each line end.
   --replace   use a separately generated file for line N (a re-recorded sentence).
   --drop      make scene N silent (e.g. a cut call to action); the scene keeps its picture.
   --min       give scene N at least this many seconds (reading time for quotes or an end card).
   --music     a bed to mix under the voice. Without it a plain ambient bed is composed.
-Writes <out-dir>/film-vo.html (the film with a time warp so each scene lasts as long as its
+Writes film-vo.html beside the film (with a time warp so each scene lasts as long as its
 line), <out-dir>/mix.wav and <out-dir>/plan.json. Render film-vo.html, then mux mix.wav onto it.
 
 verify
@@ -85,6 +89,29 @@ def cut_points(take, lines):
     return cuts
 
 
+def cut_points_from_words(words_file, lines, total):
+    """Cut midway between the last word of each line and the first word of the next."""
+    words, inside = [], False
+    for w in json.load(open(words_file)):          # skip direction tags such as [confident, measured pace]
+        t = w["text"]
+        if t.startswith("["):
+            inside = True
+        if not inside:
+            words.append(w)
+        if t.endswith("]"):
+            inside = False
+    counts = [len(re.findall(r"\S+", l)) for l in lines]
+    if sum(counts) != len(words):
+        sys.exit(f"The take has {len(words)} spoken words but lines.txt has {sum(counts)}. "
+                 "Make lines.txt match the generated script word for word, or drop --words.")
+    cuts, i = [0.0], 0
+    for n in counts[:-1]:
+        i += n
+        cuts.append((words[i - 1]["end"] + words[i]["start"]) / 2)
+    cuts.append(total)
+    return cuts
+
+
 def trimmed(src, dst):
     ff("-i", str(src), "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,apad=pad_dur=0.2", str(dst))
@@ -138,7 +165,8 @@ def build(a):
     mins = {int(k): float(v) for k, v in (m.split("=", 1) for m in a.min)}
 
     spoken = [i for i, l in enumerate(lines) if l.strip()]
-    cuts = cut_points(a.take, [lines[i] for i in spoken])
+    said = [lines[i] for i in spoken]
+    cuts = cut_points_from_words(a.words, said, duration(a.take)) if a.words else cut_points(a.take, said)
     clips = {i: (str(a.take), cuts[k], cuts[k + 1]) for k, i in enumerate(spoken)}
     for i, f in replace.items():
         t = trimmed(f, out / f"line{i:02d}.wav")
@@ -190,10 +218,11 @@ def build(a):
             "window.setT=tt=>{ const t=warp(tt); for(const f of A) f(t);")
     html = html.replace(hook, warp)
     html = re.sub(r"window\.END\s*=\s*[^;]+;", f"window.END={end};", html, count=1)
-    (out / "film-vo.html").write_text(html, encoding="utf-8")
+    vo_film = Path(a.film).with_name("film-vo.html")   # beside the film, so its image paths still resolve
+    vo_film.write_text(html, encoding="utf-8")
     json.dump({"end": end, "old": old, "new": new, "lines": plan}, open(out / "plan.json", "w"), indent=1)
     print(f"{len(plan)} lines placed, film {end:.2f}s, music {gap:.1f} dB under voice")
-    print(f"next: render {out / 'film-vo.html'}, mux {out / 'mix.wav'}, then run verify")
+    print(f"next: render {vo_film}, mux {out / 'mix.wav'}, then run verify")
 
 
 def envelope(path, start, seconds, step=0.25):
@@ -226,7 +255,7 @@ if __name__ == "__main__":
     b = sub.add_parser("build")
     b.add_argument("--film", required=True); b.add_argument("--lines", required=True)
     b.add_argument("--take", required=True); b.add_argument("--scenes", required=True)
-    b.add_argument("--replace", action="append", default=[]); b.add_argument("--drop", action="append", type=int, default=[])
+    b.add_argument("--words"); b.add_argument("--replace", action="append", default=[]); b.add_argument("--drop", action="append", type=int, default=[])
     b.add_argument("--min", action="append", default=[]); b.add_argument("--music")
     b.add_argument("--out-dir", default="vo")
     v = sub.add_parser("verify")
